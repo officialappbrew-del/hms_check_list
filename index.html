@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMS · hospital management system · checklist</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f4f7fc;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            padding: 2rem 1.5rem;
+            color: #1a2639;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            padding: 2rem 1.8rem 3rem;
+            transition: 0.2s;
+        }
+
+        h1 {
+            font-weight: 600;
+            font-size: 2.2rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #e9edf4;
+            padding-bottom: 1.2rem;
+            margin-bottom: 1.8rem;
+        }
+
+        h1 i {
+            color: #0b6e8a;
+            background: #e3f0f7;
+            padding: 8px 14px;
+            border-radius: 60px;
+            font-size: 1.5rem;
+        }
+
+        .subtitle {
+            color: #3e5570;
+            font-weight: 400;
+            font-size: 1rem;
+            margin-left: auto;
+            background: #eef3f9;
+            padding: 6px 18px;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subtitle i {
+            font-size: 0.9rem;
+            color: #1d7a9c;
+        }
+
+        /* search & filter bar */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 2rem;
+            background: #f8faff;
+            padding: 0.9rem 1.5rem;
+            border-radius: 60px;
+            border: 1px solid #dde3ed;
+        }
+
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 40px;
+            padding: 0.2rem 0.2rem 0.2rem 1.2rem;
+            border: 1px solid #d0d9e6;
+            flex: 1 1 280px;
+            transition: 0.2s;
+        }
+
+        .search-wrapper:focus-within {
+            border-color: #1d7a9c;
+            box-shadow: 0 0 0 4px rgba(29, 122, 156, 0.15);
+        }
+
+        .search-wrapper i {
+            color: #718096;
+            font-size: 0.95rem;
+        }
+
+        .search-wrapper input {
+            border: none;
+            padding: 0.7rem 0.9rem;
+            font-size: 0.95rem;
+            width: 100%;
+            background: transparent;
+            outline: none;
+        }
+
+        .priority-filter {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .priority-filter span {
+            font-weight: 500;
+            color: #2c3f5c;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 1px solid #d0d9e6;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #1f334a;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-btn i {
+            font-size: 0.75rem;
+            color: #5d738b;
+        }
+
+        .filter-btn.active {
+            background: #1d7a9c;
+            border-color: #1d7a9c;
+            color: white;
+        }
+
+        .filter-btn.active i {
+            color: white;
+        }
+
+        .filter-btn:hover:not(.active) {
+            background: #e6edf6;
+        }
+
+        .reset-btn {
+            background: transparent;
+            border: 1px dashed #b2c3d9;
+            color: #3b5777;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.15s;
+        }
+
+        .reset-btn:hover {
+            background: #eef3f9;
+            border: 1px solid #8aa1be;
+        }
+
+        /* ----- table design ----- */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 20px;
+            border: 1px solid #e2e9f2;
+            background: white;
+            margin-top: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            min-width: 1000px;
+        }
+
+        th {
+            background: #f0f5fd;
+            color: #1a314b;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 1rem 0.8rem;
+            text-align: left;
+            border-bottom: 2px solid #d5e0ec;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 0.9rem 0.8rem;
+            border-bottom: 1px solid #e6edf6;
+            vertical-align: top;
+            background-color: white;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            background: #eef3f9;
+            padding: 0.2rem 0.6rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            letter-spacing: 0.3px;
+            color: #1f3b5c;
+            white-space: nowrap;
+        }
+
+        .priority-badge.p1 { background: #fce8e6; color: #b13e3a; }
+        .priority-badge.p2 { background: #fff0d9; color: #a8681a; }
+        .priority-badge.p3 { background: #fef3d0; color: #8f6f1b; }
+        .priority-badge.p4 { background: #e3f0e8; color: #1d6b4a; }
+        .priority-badge.p5 { background: #ddecf7; color: #1a5f7a; }
+        .priority-badge.p6 { background: #e6defa; color: #4d3b8c; }
+        .priority-badge.p7 { background: #f3e1f0; color: #754b6b; }
+        .priority-badge.p8 { background: #d1e7f0; color: #1c6b7a; }
+        .priority-badge.p9 { background: #d4e3f5; color: #1d4c7c; }
+        .priority-badge.p10 { background: #f0e6f5; color: #624b7a; }
+
+        .feature-name {
+            font-weight: 600;
+            color: #0b2b44;
+            white-space: nowrap;
+        }
+
+        .module-tag {
+            background: #eef3f9;
+            padding: 0.15rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #2a4a6a;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .def-text {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #1f3147;
+        }
+
+        .def-text abbr {
+            text-decoration: none;
+            border-bottom: 1px dashed #8aa1be;
+            cursor: help;
+            font-weight: 500;
+            color: #135d7a;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 0.25rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #2f4b6b;
+            border: 1px solid #d5e0ec;
+            white-space: nowrap;
+        }
+
+        .status-badge i {
+            color: #7f97b3;
+            font-size: 0.7rem;
+        }
+
+        .status-badge.todo i { color: #b0b8c5; }
+        .status-badge.in-progress i { color: #e68a2e; }
+        .status-badge.done i { color: #2b8c5e; }
+
+        .assigned, .target-date {
+            font-size: 0.8rem;
+            color: #2d4b6e;
+        }
+
+        .notes-cell {
+            font-size: 0.8rem;
+            color: #4b637f;
+            max-width: 160px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: #6a7f9b;
+            background: #fafcff;
+            border-radius: 28px;
+        }
+
+        .empty-state i {
+            font-size: 2rem;
+            opacity: 0.5;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-meta {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            color: #46607c;
+            border-top: 1px solid #e2eaf3;
+            padding-top: 1.5rem;
+        }
+
+        .footer-meta i {
+            margin-right: 4px;
+        }
+
+        .badge-count {
+            background: #dce6f2;
+            padding: 0.2rem 0.9rem;
+            border-radius: 40px;
+        }
+
+        @media (max-width: 650px) {
+            body { padding: 1rem 0.5rem; }
+            .container { padding: 1.2rem 0.8rem; }
+            h1 { font-size: 1.6rem; }
+            .toolbar { border-radius: 24px; padding: 0.8rem 1rem; }
+            .search-wrapper { flex: 1 1 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+
+    <h1>
+        <i class="fas fa-hospital"></i> 
+        Hospital Management System · HMS checklist
+        <span class="subtitle"><i class="fas fa-check-circle"></i> 36 core capabilities</span>
+    </h1>
+
+    <!-- toolbar -->
+    <div class="toolbar">
+        <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search features, modules, definitions..." aria-label="Search checklist">
+        </div>
+        <div class="priority-filter">
+            <span><i class="fas fa-tag"></i> priority</span>
+            <button class="filter-btn active" data-filter="all"><i class="fas fa-asterisk"></i> all</button>
+            <button class="filter-btn" data-filter="P1">P1</button>
+            <button class="filter-btn" data-filter="P2">P2</button>
+            <button class="filter-btn" data-filter="P3">P3</button>
+            <button class="filter-btn" data-filter="P4">P4</button>
+            <button class="filter-btn" data-filter="P5">P5</button>
+            <button class="filter-btn" data-filter="P6">P6</button>
+            <button class="filter-btn" data-filter="P7">P7</button>
+            <button class="filter-btn" data-filter="P8">P8</button>
+            <button class="filter-btn" data-filter="P9">P9</button>
+            <button class="filter-btn" data-filter="P10">P10</button>
+            <button class="reset-btn" id="resetFiltersBtn"><i class="fas fa-undo-alt"></i> reset</button>
+        </div>
+    </div>
+
+    <!-- table -->
+    <div class="table-responsive" id="tableWrapper">
+        <table id="checklistTable">
+            <thead>
+                <tr>
+                    <th style="width:75px;">Priority</th>
+                    <th style="width:115px;">Module</th>
+                    <th style="width:150px;">Feature</th>
+                    <th style="min-width:280px;">Description &amp; definitions</th>
+                    <th style="width:120px;">Status</th>
+                    <th style="width:110px;">Assigned</th>
+                    <th style="width:100px;">Target</th>
+                    <th style="width:120px;">Notes</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- rows will be injected by JS -->
+            </tbody>
+        </table>
+        <div id="emptyMessage" class="empty-state" style="display: none;">
+            <i class="fas fa-search-minus"></i>
+            <p>No features match your filter or search.</p>
+        </div>
+    </div>
+
+    <div class="footer-meta">
+        <span><i class="far fa-file-alt"></i> <span id="rowCount">36</span> features · click priority buttons to filter</span>
+        <span><i class="fas fa-info-circle"></i> Hover underlined terms for abbreviation definitions</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ----- DATA : enriched with definitions & abbreviations -----
+        const features = [
+            // P1
+            { priority: "P1", module: "Patient Registration", feature: "Unique MRN Generation", definition: "Generate a unique <b>Medical Record Number (MRN)</b> – a permanent numeric ID used to identify every patient across all hospital visits, ensuring no duplicate records exist.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P1", module: "Patient Registration", feature: "Demographics & NOK", definition: "Capture full patient address, contact info, and <b>Next of Kin (NOK)</b> – the person to contact in an emergency or if the patient is incapacitated.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P1", module: "Appointments", feature: "Multi-Channel Scheduling", definition: "Manage <b>Outpatient Department (OPD)</b> slots – allowing patients to book via phone, web, or walk-in, including specific slots for telemedicine (video consultations).", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P1", module: "Appointments", feature: "Automated Reminders", definition: "Send SMS and Email confirmations 24-48 hours prior to appointments to reduce <b>DNA (Did Not Attend)</b> rates and improve patient flow.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P1", module: "Clinical (EMR)", feature: "Patient Timeline", definition: "Create a chronological view of all past visits, diagnoses, surgeries, and uploaded documents within the <b>Electronic Medical Record (EMR)</b> – the digital version of a patient's paper chart.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P1", module: "Clinical (EMR)", feature: "Allergy & DNR Alerts", definition: "Prominently display life-saving alerts: Allergies (e.g., Penicillin) and <b>Do-Not-Resuscitate (DNR)</b> orders – a legal directive stating the patient does not want CPR if their heart stops.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P1", module: "Prescriptions", feature: "Digital E-Prescribing", definition: "Generate paperless, legible prescriptions sent directly to the hospital pharmacy. Includes drug-drug interaction warnings (alerts if two prescribed drugs clash dangerously).", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P1", module: "Prescriptions", feature: "Medication History", definition: "Display a full list of all drugs a patient has taken historically to prevent dangerous duplicate prescriptions or overdosing.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P1", module: "Vitals", feature: "Graphical Trending", definition: "Plot vital signs (<b>BP</b> – Blood Pressure, <b>HR</b> – Heart Rate, and <b>SpO2</b> – Oxygen Saturation) on interactive graphs over time so doctors can visually see patient deterioration or improvement.", status: "To Do", assigned: "", target: "", notes: "" },
+            // P2
+            { priority: "P2", module: "Inpatient", feature: "Real-Time Bed View", definition: "Provide a visual dashboard (like a hotel booking screen) showing every bed in the hospital with statuses: Available, Occupied, or Under Maintenance. Essential for <b>ICU (Intensive Care Unit)</b> management.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P2", module: "Inpatient", feature: "ADT Process", definition: "Digitize the <b>Admission, Discharge, and Transfer (ADT)</b> workflow. Allows nurses to smoothly move a patient from the ER to the ICU, or from a General Ward to a Private Room with a few clicks.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P2", module: "Nursing", feature: "Nurse Handover Notes", definition: "Enable digital 'shift-change' reports. When the morning nursing team leaves and the evening team arrives, they can digitally hand over critical patient notes without losing information.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P2", module: "Nursing", feature: "Care Plan Recording", definition: "Log daily routine nursing care activities (e.g., assisted bathing, feeding, hourly glucose checks) to prove care was delivered and track patient recovery.", status: "To Do", assigned: "", target: "", notes: "" },
+            // P3
+            { priority: "P3", module: "Labs & Diagnostics", feature: "Test Ordering from EMR", definition: "Allow physicians to select and order blood/urine tests directly from the patient's EMR chart, automatically notifying the phlebotomist (blood draw technician) to collect the sample.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P3", module: "Labs & Diagnostics", feature: "Barcode Tracking", definition: "Print unique barcodes to place on specimen vials (blood tubes). Ensures the lab technician scans the barcode to match the sample to the correct patient, preventing deadly mix-ups.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P3", module: "Labs & Diagnostics", feature: "Critical Value Alerts", definition: "Trigger an immediate pop-up alert and SMS to the ordering doctor when a life-threatening lab result is released (e.g., Critical Potassium levels that could cause a heart attack).", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P3", module: "Radiology", feature: "DICOM Image Viewer", definition: "Integrate a <b>DICOM (Digital Imaging and Communications in Medicine)</b> viewer – the global standard for medical images – allowing doctors to view X-rays, MRIs, and CT scans directly inside the system without extra software.", status: "To Do", assigned: "", target: "", notes: "" },
+            // P4
+            { priority: "P4", module: "Pharmacy", feature: "Batch & Expiry Tracking", definition: "Track every medicine shipment by <b>Batch Number</b> (manufacturing lot) and <b>Expiry Date</b>. The system must automatically BLOCK the dispensing of any drug that has passed its expiry date.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P4", module: "Pharmacy", feature: "Low Stock Alerts", definition: "Send automatic reorder notifications to procurement managers when stock levels fall below a defined minimum threshold (e.g., 'Only 10 boxes of Amoxicillin left – reorder now').", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P4", module: "Pharmacy", feature: "Narcotics Register", definition: "Manage Controlled Substances (e.g., Morphine, Fentanyl). Requires a 'double-signature' check-in/check-out process, meaning two nurses must digitally sign to prove the drug was used, mandated by the <b>DEA</b>/Drug Enforcement equivalents.", status: "To Do", assigned: "", target: "", notes: "" },
+            // P5
+            { priority: "P5", module: "Operating Room", feature: "Surgery Booking", definition: "Book <b>Operation Theater (OT)</b> time based on Surgeon availability, Anesthetist availability, and specialized equipment (e.g., booking the Da Vinci robot for a specific date/time).", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P5", module: "Operating Room", feature: "WHO Surgical Checklist", definition: "Digitally implement the <b>World Health Organization (WHO)</b> 3-step safety checklist: Sign-in (before anesthesia), Time-out (before cutting skin), and Sign-out (before closing the wound) to reduce surgical errors.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P5", module: "Operating Room", feature: "Implant/Kit Tracking", definition: "Assign specific, expensive surgical kits (e.g., a specific hip implant or spinal screw set) to individual operations to ensure the correct implant is used and its serial number is recorded in the patient's record.", status: "To Do", assigned: "", target: "", notes: "" },
+            // P6
+            { priority: "P6", module: "Billing & Finance", feature: "Consolidated Invoice", definition: "Generate a single, unified bill that combines Room Rent, Pharmacy charges, Lab test fees, Surgeon fees, and Procedure costs into one document for the patient to pay.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P6", module: "Billing & Finance", feature: "TPA / Cashless Claims", definition: "Manage <b>Third-Party Administrators (TPAs)</b> – the middlemen who process insurance claims. The system handles pre-authorization requests and calculates co-pay (the percentage the patient must pay out-of-pocket).", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P6", module: "Billing & Finance", feature: "Multi-Payment Support", definition: "Accept payments at the <b>Point of Sale (POS</b> – the cash counter) via Cash, Credit/Debit Cards, <b>UPI (Unified Payments Interface</b> – popular in Asia), and direct Bank Transfers.", status: "To Do", assigned: "", target: "", notes: "" },
+            // P7
+            { priority: "P7", module: "Non-Clinical", feature: "Doctor/Nurse Scheduling", definition: "Manage <b>Human Resources (HR)</b> rosters for medical staff. Tracks shift rotations, on-call duty rotations (who is covering the ER tonight), and leave requests.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P7", module: "Non-Clinical", feature: "Asset Management", definition: "Track non-medical hospital equipment like ventilators, wheelchairs, and infusion pumps. Includes maintenance schedules to ensure life-support machines are calibrated and safe to use.", status: "To Do", assigned: "", target: "", notes: "" },
+            // P8
+            { priority: "P8", module: "Reporting & Analytics", feature: "Real-Time KPIs", definition: "Display live <b>Key Performance Indicators (KPIs)</b> on a big dashboard screen: current bed occupancy rate (%), average ER wait times (minutes), and today's gross revenue.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P8", module: "Reporting & Analytics", feature: "Government Reporting", definition: "Generate mandatory statutory reports for government health regulators (e.g., <b>NACO</b> for HIV/AIDS tracking in India, or <b>CDC</b> reports in the US) to ensure the hospital remains legally compliant.", status: "To Do", assigned: "", target: "", notes: "" },
+            // P9
+            { priority: "P9", module: "Integration", feature: "HL7 / FHIR API", definition: "Allow the system to 'talk' to other systems using <b>HL7 (Health Level Seven)</b> or <b>FHIR (Fast Healthcare Interoperability Resources)</b> – universal medical data languages that let lab machines and external hospital systems push/pull data automatically.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P9", module: "Integration", feature: "Patient Portal", definition: "Provide a secure mobile/web portal where patients can log in with <b>2FA (Two-Factor Authentication)</b> to view their own lab reports, radiology images, and upcoming appointments.", status: "To Do", assigned: "", target: "", notes: "" },
+            // P10
+            { priority: "P10", module: "Security", feature: "Role-Based Permissions", definition: "Implement strict <b>Role-Based Access Control (RBAC)</b>. For example: A Nurse cannot see financial billing data; a Receptionist can only schedule appointments and cannot edit the patient's EMR medical notes.", status: "To Do", assigned: "", target: "", notes: "" },
+            { priority: "P10", module: "Security", feature: "GDPR/HIPAA Audit Logs", definition: "Create a permanent, un-editable 'audit trail' (timestamped log) of every single person who views or edits a patient file. Required for legal compliance under <b>GDPR</b> (Europe) and <b>HIPAA</b> (USA) privacy laws.", status: "To Do", assigned: "", target: "", notes: "" }
+        ];
+
+        const tbody = document.getElementById('tableBody');
+        const emptyMsg = document.getElementById('emptyMessage');
+        const searchInput = document.getElementById('searchInput');
+        const rowCountSpan = document.getElementById('rowCount');
+
+        // status icons
+        function statusIcon(status) {
+            const s = status.toLowerCase();
+            if (s.includes('progress')) return '<i class="fas fa-spinner fa-pulse"></i>';
+            if (s.includes('done')) return '<i class="fas fa-check-circle"></i>';
+            return '<i class="fas fa-circle"></i>';
+        }
+
+        function renderRows(data) {
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '';
+                emptyMsg.style.display = 'block';
+                rowCountSpan.textContent = '0';
+                return;
+            }
+            emptyMsg.style.display = 'none';
+            let html = '';
+            data.forEach(item => {
+                const priClass = 'priority-badge ' + item.priority.toLowerCase();
+                const statusClass = 'status-badge ' + (item.status.toLowerCase().includes('progress') ? 'in-progress' : item.status.toLowerCase().includes('done') ? 'done' : 'todo');
+                html += `<tr>
+                    <td><span class="${priClass}">${item.priority}</span></td>
+                    <td><span class="module-tag">${item.module}</span></td>
+                    <td class="feature-name">${item.feature}</td>
+                    <td class="def-text">${item.definition}</td>
+                    <td><span class="${statusClass}">${statusIcon(item.status)} ${item.status}</span></td>
+                    <td class="assigned">${item.assigned || '—'}</td>
+                    <td class="target-date">${item.target || '—'}</td>
+                    <td class="notes-cell">${item.notes || '—'}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+            rowCountSpan.textContent = data.length;
+        }
+
+        // filter logic
+        let currentFilter = 'all';
+        let currentSearch = '';
+
+        function filterData() {
+            const searchLower = currentSearch.trim().toLowerCase();
+            let filtered = features.filter(item => {
+                // priority filter
+                if (currentFilter !== 'all' && item.priority !== currentFilter) return false;
+                // search
+                if (searchLower) {
+                    const inFeature = item.feature.toLowerCase().includes(searchLower);
+                    const inModule = item.module.toLowerCase().includes(searchLower);
+                    const inDef = item.definition.toLowerCase().includes(searchLower);
+                    if (!(inFeature || inModule || inDef)) return false;
+                }
+                return true;
+            });
+            renderRows(filtered);
+            // update active button style
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === currentFilter);
+            });
+        }
+
+        // event listeners
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                currentFilter = this.dataset.filter;
+                filterData();
+            });
+        });
+
+        document.getElementById('resetFiltersBtn').addEventListener('click', function() {
+            currentFilter = 'all';
+            currentSearch = '';
+            searchInput.value = '';
+            filterData();
+        });
+
+        searchInput.addEventListener('input', function(e) {
+            currentSearch = this.value;
+            filterData();
+        });
+
+        // initial render
+        renderRows(features);
+        rowCountSpan.textContent = features.length;
+    })();
+</script>
+</body>
+</html>
